@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teclado Aventura – Ritmo e Foco</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--tx:#3a3a3a;--mut:#7a766d;--ac:#6fa4d6;--ln:#e4dfd3;
+--k0:#7bb98a;--k1:#e3c25f;--k2:#6fa4d6;--k3:#a58bc9;--k4:#e69b5c;--k5:#d97a7a;--k6:#f4f2ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#222733;--card:#2d3445;--tx:#eceae4;--mut:#a9a79f;--ln:#3d455a}}
+:root[data-theme="dark"]{--bg:#222733;--card:#2d3445;--tx:#eceae4;--mut:#a9a79f;--ln:#3d455a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.ib{border:1px solid var(--ln);background:var(--card);border-radius:14px;width:44px;height:44px;font-size:20px}
+#lira{width:46px;height:46px;border-radius:50%;background:#f3d9c4;display:grid;place-items:center;font-size:26px;flex:none}
+#say{flex:1;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:8px 12px;font-size:17px;line-height:1.3;min-height:46px;display:flex;align-items:center}
+#stars{font-weight:700;white-space:nowrap}
+#tm{height:6px;margin:2px 14px 0;background:var(--ln);border-radius:6px;overflow:hidden}
+#tm i{display:block;height:100%;width:100%;background:var(--k0);transition:width 1s linear}
+main{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+h1{margin:0;font-size:30px}.sub{margin:2px 0 16px;color:var(--mut);font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(480px,100%)}
+.card{background:var(--card);border:2px solid var(--ln);border-radius:20px;padding:16px 8px;font-size:34px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.card b{font-size:16px}.card:active{transform:scale(.97)}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.pill{background:var(--card);border:2px solid var(--ln);border-radius:999px;padding:10px 18px;font-size:16px}
+.pill.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,var(--card))}
+.big{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:64px;margin:0 auto 10px;animation:fl 3s ease-in-out infinite}
+.lbl{font-size:24px;margin:4px 0}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:10px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--ln)}.dots i.on{background:var(--k0)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.chip{min-width:48px;height:48px;border-radius:14px;border:2px dashed var(--ln);display:grid;place-items:center;font-size:22px;padding:0 6px}
+.chip.f{border:2px solid transparent;color:#2a2a2a}
+.map{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:460px}
+.node{width:92px;padding:10px 4px;border-radius:18px;background:var(--card);border:2px dashed var(--ln);opacity:.55;font-size:34px}
+.node small{display:block;font-size:13px;color:var(--mut)}
+.node.on{opacity:1;border:2px solid transparent;color:#2a2a2a}.node.on small{color:#2a2a2a}
+.tg{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin:6px 0;font-size:17px;min-width:240px;justify-content:space-between}
+#kb{display:flex;gap:5px;padding:8px 8px 12px}
+#kb[hidden]{display:none}
+.key{flex:1;height:min(34vh,190px);border:2px solid rgba(0,0,0,.12);border-radius:8px 8px 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding-bottom:12px;color:#2a2a2a;font-size:14px;touch-action:manipulation;transition:transform .15s}
+.key span{font-size:26px}.key b{font-size:clamp(14px,4vw,20px)}
+.key.glow{transform:translateY(5px);box-shadow:inset 0 0 0 5px rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.7)}
+.key.ok{animation:pop .7s ease}
+.key.hint{animation:hn 1.6s ease-in-out infinite}
+#ov{position:fixed;inset:0;background:rgba(30,30,40,.45);display:grid;place-items:center;padding:20px}
+#ov[hidden]{display:none}
+#ov div{background:var(--card);border-radius:24px;padding:24px;max-width:340px;text-align:center}
+label.t{display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin:6px 0;width:min(340px,100%);font-size:17px}
+input[type=checkbox]{width:24px;height:24px}
+@keyframes pop{40%{transform:translateY(-8px) scale(1.04)}}
+@keyframes fl{50%{transform:translateY(-6px)}}
+@keyframes hn{50%{box-shadow:0 0 0 5px rgba(80,80,80,.35)}}
+.calm *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<header>
+<button class="ib" id="hm" aria-label="Início">🏠</button>
+<div id="lira" aria-hidden="true">👧</div>
+<div id="say" aria-live="polite"></div>
+<div id="stars">⭐ 0</div>
+</header>
+<div id="tm"><i></i></div>
+<main id="main"></main>
+<div id="kb" hidden></div>
+<div id="ov" hidden></div>
+<script>
+const $=s=>document.querySelector(s),main=$("#main"),kb=$("#kb"),ov=$("#ov");
+const N=[
+{n:"Dó",c:"verde",a:"🐦",an:"Passarinho",p:"O Passarinho canta Dó lá no alto!",f:261.63},
+{n:"Ré",c:"amarela",a:"🐝",an:"Abelha",p:"A Abelha zumbe Ré na flor!",f:293.66},
+{n:"Mi",c:"azul",a:"🐟",an:"Peixe",p:"O Peixe nada com Mi no mar!",f:329.63},
+{n:"Fá",c:"roxa",a:"🦉",an:"Coruja",p:"A Coruja canta Fá de noite!",f:349.23},
+{n:"Sol",c:"laranja",a:"🦋",an:"Borboleta",p:"A Borboleta voa com Sol!",f:392},
+{n:"Lá",c:"vermelha",a:"🐱",an:"Gato",p:"O Gato mia Lá no sofá!",f:440},
+{n:"Si",c:"branca",a:"🌙",an:"Lua",p:"A Lua brilha com Si!",f:493.88}];
+const T=[[0],[1,1],[2,3],[3,2,3],[4,4,5],[5,4,5],[6,5,6]];
+const PR=["Muito bem!","Isso mesmo!","Que lindo!","Você é demais!","Uau, acertou!","Adorei!"];
+const pr=()=>PR[Math.floor(Math.random()*PR.length)];
+const rnd=()=>Math.floor(Math.random()*7);
+const S={on:null,lock:false,stars:0,st:{},cfg:{dur:10,calm:false,sfx:true,voice:true},left:0,run:false,t:0};
+try{const d=JSON.parse(localStorage.getItem("ta")||"null");if(d){S.stars=d.stars||0;S.st=d.st||{};Object.assign(S.cfg,d.cfg||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem("ta",JSON.stringify({stars:S.stars,st:S.st,cfg:S.cfg}))}catch(e){}};
+const upd=()=>{$("#stars").textContent="⭐ "+S.stars;document.body.classList.toggle("calm",S.cfg.calm)};
+let AC;
+function tone(f,d=.8,g=.25){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime;o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
+function say(t,sp=true){$("#say").textContent=t;if(sp&&S.cfg.voice&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/=/g,",").replace(/[⭐]/g,""));u.lang="pt-BR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}}
+const chime=()=>{if(S.cfg.sfx){tone(660,.5,.1);setTimeout(()=>tone(880,.7,.1),150)}};
+const K=i=>kb.children[i];
+function glow(i,ms=550){K(i).classList.add("glow");setTimeout(()=>K(i).classList.remove("glow"),ms)}
+function win(i){chime();K(i).classList.add("ok");setTimeout(()=>K(i).classList.remove("ok"),800)}
+const clr=()=>[...kb.children].forEach(k=>k.classList.remove("hint"));
+const hintK=i=>K(i).classList.add("hint");
+N.forEach((x,i)=>{const b=document.createElement("button");b.className="key";b.style.background=`var(--k${i})`;b.innerHTML=`<span>${x.a}</span><b>${x.n}</b>`;b.setAttribute("aria-label",x.n+", "+x.c);b.onpointerdown=e=>{e.preventDefault();press(i)};kb.append(b)});
+document.addEventListener("keydown",e=>{const i=+e.key-1;if(i>=0&&i<7&&!kb.hidden)press(i)});
+function press(i){if(S.lock)return;glow(i);tone(N[i].f);S.on&&S.on(i)}
+function startSession(){if(S.run)return;S.run=true;S.left=S.cfg.dur*60;S.t=setInterval(()=>{S.left--;$("#tm i").style.width=Math.max(0,100*S.left/(S.cfg.dur*60))+"%";if(S.left<=0)endSession()},1000)}
+function endSession(){clearInterval(S.t);S.run=false;S.lock=true;ov.hidden=false;ov.innerHTML=`<div><div style="font-size:48px">🌈</div><h2>Que aventura linda!</h2><p>Você brincou ${S.cfg.dur} minutos. Hora de uma pausa!</p><div class="row"><button class="pill sel" onclick="rest()">Descansar 🏠</button><button class="pill" onclick="more()">Mais 5 min</button></div></div>`;say("Que aventura linda! Hora de uma pausa.")}
+function rest(){ov.hidden=true;S.lock=false;$("#tm i").style.width="100%";home()}
+function more(){ov.hidden=true;S.lock=false;S.run=true;S.left=300;S.cfg.dur=5;S.t=setInterval(()=>{S.left--;$("#tm i").style.width=Math.max(0,100*S.left/300)+"%";if(S.left<=0)endSession()},1000);say("Vamos continuar, sem pressa!")}
+function enter(on){startSession();S.lock=false;kb.hidden=false;S.on=on;clr()}
+function home(){S.on=null;S.lock=false;kb.hidden=true;main.innerHTML=`<h1>Teclado Aventura</h1><p class="sub">Ritmo e Foco</p><div class="grid">
+<button class="card" onclick="find()">🎯<b>Encontre a Nota</b></button>
+<button class="card" onclick="seq()">✨<b>Siga a Sequência</b></button>
+<button class="card" onclick="free()">🎶<b>Crie sua Melodia</b></button>
+<button class="card" onclick="friends()">🐾<b>Desafio do Amiguinho</b></button></div>
+<div class="row"><button class="pill" onclick="prize()">🏆 Meus adesivos</button><button class="pill" onclick="cfgScr()">⚙️ Ajustes</button></div>`;say("Oi, eu sou a Lira! Vamos brincar com as notas?")}
+$("#hm").onclick=home;
+/* Encontre a Nota */
+let F={ok:0,t:-1,miss:0};
+function find(){enter(fOn);F.ok=0;F.t=-1;fNext()}
+function fNext(){let t;do t=rnd();while(t==F.t);F.t=t;F.miss=0;clr();const x=N[t];
+main.innerHTML=`<div class="big" style="background:var(--k${t});color:#2a2a2a">${x.a}</div><p class="lbl">${x.c} = <b>${x.n}</b></p><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<F.ok?"on":""}"></i>`).join("")}</div>`;
+say(`Toque a nota ${x.c} = ${x.n}`)}
+function fOn(i){if(i==F.t){F.ok++;win(i);S.lock=true;if(F.ok>=5){S.stars++;save();upd();say("Parabéns! Você ganhou uma estrela ⭐");setTimeout(()=>{F.ok=0;S.lock=false;fNext()},3000)}else{say(pr()+" "+N[i].p);setTimeout(()=>{S.lock=false;fNext()},2800)}}
+else{F.miss++;say(`Quase! Essa é ${N[i].n}. Procure a ${N[F.t].c}.`);if(F.miss>=2)hintK(F.t)}}
+/* Siga a Sequência */
+let Q={L:2,s:[],i:0};
+function seq(){enter(qOn);Q.L=2;qNew()}
+function qNew(){Q.s=Array.from({length:Q.L},rnd);Q.i=0;qShow("Olhe e ouça as notas")}
+function qChips(){main.innerHTML=`<div style="font-size:48px">✨</div><div class="chips">${Q.s.map((n,k)=>k<Q.i?`<span class="chip f" style="background:var(--k${n})">${N[n].a}</span>`:`<span class="chip">•</span>`).join("")}</div>`}
+function qShow(m){S.lock=true;qChips();say(m);Q.s.forEach((n,k)=>setTimeout(()=>{glow(n,600);tone(N[n].f)},1200+k*850));setTimeout(()=>{S.lock=false;say("Sua vez! Repita as notas.")},1200+Q.s.length*850)}
+function qOn(i){if(i==Q.s[Q.i]){Q.i++;qChips();if(Q.i>=Q.s.length){S.lock=true;win(i);S.stars++;save();upd();say(pr()+" Escute a sua melodia!");Q.s.forEach((n,k)=>setTimeout(()=>{glow(n,400);tone(N[n].f,.6)},1500+k*500));Q.L=Math.min(Q.L+1,6);setTimeout(qNew,2500+Q.s.length*500)}}
+else{S.lock=true;Q.i=0;say("Sem problema! Vamos ouvir de novo.");setTimeout(()=>qShow("Olhe e ouça outra vez"),1500)}}
+/* Crie sua Melodia */
+let tr=[];
+function free(){enter(pf);tr=[];pfDraw(-1);say("Toque como quiser. Sem pressa!",false)}
+function pf(i){tr.push(i);if(tr.length>8)tr.shift();pfDraw(i);say(N[i].p,false)}
+function pfDraw(i){const x=N[i]||{a:"🎶",n:"Toque uma tecla",p:""};
+main.innerHTML=`<div class="big" style="background:${i>=0?`var(--k${i})`:"var(--card)"};color:#2a2a2a">${x.a}</div><p class="lbl"><b>${x.n}</b></p><div class="chips">${tr.map(n=>`<span class="chip f" style="background:var(--k${n})">${N[n].n}</span>`).join("")}</div>`}
+/* Desafio do Amiguinho */
+let C={i:0,k:0,m:0};
+const nm=a=>a.map(n=>N[n].n).join(", depois ");
+function friends(){S.on=null;kb.hidden=true;S.lock=false;main.innerHTML=`<p class="lbl">Escolha um amiguinho</p><div class="map">${N.map((x,i)=>`<button class="node ${S.st[i]?"on":""}" ${S.st[i]?`style="background:var(--k${i})"`:""} onclick="ch(${i})">${x.a}<small>${x.an}${S.st[i]?" ✓":""}</small></button>`).join("")}</div>`;say("Quem vai brincar com você?")}
+function ch(i){enter(cOn);C={i,k:0,m:0};cDraw();say(`${N[i].an} pede: toque ${nm(T[i])}`)}
+function cDraw(){const t=T[C.i];main.innerHTML=`<div class="big" style="background:var(--k${C.i});color:#2a2a2a">${N[C.i].a}</div><div class="chips">${t.map((n,k)=>`<span class="chip f" style="background:var(--k${n});${k<C.k?"":"opacity:.55"}">${k<C.k?"✓ ":""}${N[n].n}</span>`).join("")}</div>`}
+function cOn(n){const t=T[C.i];if(n==t[C.k]){C.k++;C.m=0;clr();cDraw();if(C.k>=t.length){S.lock=true;win(n);S.st[C.i]=1;save();say(`Obrigada! ${N[C.i].an} te deu um adesivo! ${pr()}`);setTimeout(friends,3200)}}
+else{C.m++;say(`Quase! Tente a nota ${N[t[C.k]].c}, ${N[t[C.k]].n}.`);if(C.m>=2)hintK(t[C.k])}}
+/* Adesivos e mapa */
+function prize(){S.on=null;kb.hidden=true;const n=Object.keys(S.st).length;
+const B=[["🌱","Primeiro passo",S.stars>=1],["🌟","Persistente",S.stars>=5],["🏅","Maestro",n>=7]];
+main.innerHTML=`<p class="lbl">Meu mapa da aventura</p><div class="map">${N.map((x,i)=>`<div class="node ${S.st[i]?"on":""}" ${S.st[i]?`style="background:var(--k${i})"`:""}>${S.st[i]?x.a:"?"}<small>${x.n}${S.st[i]?" ✓":""}</small></div>`).join("")}</div>
+<p class="lbl">⭐ ${S.stars} estrelas</p><div class="map">${B.map(b=>`<div class="node ${b[2]?"on":""}" ${b[2]?`style="background:var(--k1)"`:""}>${b[0]}<small>${b[1]}</small></div>`).join("")}</div>`;
+say(n?"Olha quantas conquistas! Estou orgulhosa de você!":"Seus adesivos vão aparecer aqui. Sem pressa!")}
+/* Ajustes */
+function cfgScr(){S.on=null;kb.hidden=true;const c=S.cfg;
+main.innerHTML=`<p class="lbl">Tempo da sessão</p><div class="row" style="margin:0 0 10px">${[5,10,15].map(d=>`<button class="pill ${c.dur==d?"sel":""}" onclick="setDur(${d})">${d} min</button>`).join("")}</div>
+<label class="t">Reduzir animações<input type="checkbox" ${c.calm?"checked":""} onchange="tg('calm',this.checked)"></label>
+<label class="t">Efeitos sonoros<input type="checkbox" ${c.sfx?"checked":""} onchange="tg('sfx',this.checked)"></label>
+<label class="t">Voz da Lira<input type="checkbox" ${c.voice?"checked":""} onchange="tg('voice',this.checked)"></label>`;
+say("Aqui você deixa tudo do seu jeito.",false)}
+function setDur(d){S.cfg.dur=d;if(S.run)S.left=d*60;save();cfgScr()}
+function tg(k,v){S.cfg[k]=v;save();upd()}
+upd();home();
+</script>
+</body>
+</html>
